@@ -1,0 +1,9 @@
+# Only need to put config here that's different to the default
+# https://docs.astral.sh/ruff/configuration/
+
+[lint]
+# Default is ["E4", "E7", "E9", "F"]
+# Want: E4 imports, E7 statement, E9 errors, F pyflakes checks, B0 opinionated checks per https://pypi.org/project/flake8-bugbear/, specific B9 very opinionated checks
+# Don't need: E1 indentation, E2 whitespace, E3 blank line, E5 line length, W warnings
+# Don't want: C901 (function complexity re branches etc)
+select = ["E4", "E7", "E9", "F", "B0", "B905"]

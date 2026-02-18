@@ -1,0 +1,18 @@
+{
+  "type": ["null", "object"],
+  "properties": {
+    "ID": { "type": ["string"] },
+    "JobID": { "type": ["null", "string"] },
+    "TaskID": { "type": ["null", "string"] },
+    "UserID": { "type": ["null", "string"] },
+    "StartTime": { "type": ["null", "string"] },
+    "EndTime": { "type": ["null", "string"] },
+    "Date": { "type": ["null", "string"], "format": "date" },
+    "Hours": { "type": ["null", "number"] },
+    "BreakTime": { "type": ["null", "number"] },
+    "BillingRate": { "type": ["null", "number"] },
+    "CostRate": { "type": ["null", "number"] },
+    "IsBillable": { "type": ["null", "boolean"] }
+  },
+  "additionalProperties": false
+}

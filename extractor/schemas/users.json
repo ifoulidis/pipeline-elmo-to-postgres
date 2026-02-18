@@ -1,0 +1,15 @@
+{
+  "type": ["null", "object"],
+  "properties": {
+    "ID": { "type": ["string"] },
+    "Name": { "type": ["null", "string"] },
+    "DivisionID": { "type": ["null", "string"] },
+    "Email": { "type": ["null", "string"] },
+    "EmployeeNumber": { "type": ["null", "string"] },
+    "EmploymentTypeID": { "type": ["null", "string"] },
+    "EndDate": { "type": ["null", "string"] },
+    "IsActive": { "type": ["null", "boolean"] },
+    "TimesheetApproverID": { "type": ["null", "string"] }
+  },
+  "additionalProperties": false
+}

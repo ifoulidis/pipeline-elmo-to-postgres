@@ -1,0 +1,11 @@
+# Dependencies
+.venv/
+*.egg-info/
+
+# Secrets
+.env
+temp_files/
+
+# Python caching
+__pycache__/
+.ruff_cache

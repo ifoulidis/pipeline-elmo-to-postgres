@@ -1,0 +1,9 @@
+{
+  "type": ["null", "object"],
+  "properties": {
+    "ID": { "type": ["string"] },
+    "Name": { "type": ["null", "string"] },
+    "IsActive": { "type": ["null", "boolean"] }
+  },
+  "additionalProperties": false
+}

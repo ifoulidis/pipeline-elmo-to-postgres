@@ -1,0 +1,44 @@
+extractor:
+  settings:
+    # TODO: update these to the actual environment variables required (in .env)
+    - name: api_token
+      env: TAP_CLICKTIME_TOKEN
+  select:
+    # TODO: update these to the actual streams (matches schemas/config.py)
+    - employment_types
+    - time_entries
+    - users
+loader:
+  settings:
+    - name: host
+      env: POSTGRES_HOST
+    - name: port
+      env: POSTGRES_PORT
+    - name: dbname
+      env: POSTGRES_DATABASE
+    - name: user
+      env: POSTGRES_USERNAME
+    - name: password
+      env: POSTGRES_PASSWORD
+      kind: password
+    - name: default_target_schema
+    - name: data_flattening_max_level
+    - name: batch_size_rows
+    - name: validate_records
+    - name: add_metadata_columns
+  config:
+    port: 5432
+    default_target_schema: base
+    data_flattening_max_level: 5
+    batch_size_rows: 100000
+    validate_records: false
+    add_metadata_columns: true
+external:
+  - name: mission-control
+    settings:
+      - name: mission_control_api_key
+        env: MISSION_CONTROL_API_KEY
+      - name: mission_control_endpoint
+        env: MISSION_CONTROL_ENDPOINT
+      - name: mission_control_service_id
+        env: MISSION_CONTROL_SERVICE_ID
