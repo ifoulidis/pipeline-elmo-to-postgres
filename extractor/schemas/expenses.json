@@ -1,8 +1,0 @@
-{
-  "type": ["null", "object"],
-  "properties": {
-    "expense_id": { "type": ["string"] },
-    "currency_id": { "type": ["null", "string"] },
-    "budget_amount": { "type": ["null", "number"] }
-  }
-}

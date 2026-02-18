@@ -3,16 +3,16 @@ import singer
 import json
 
 from .internal.main import do_sync, main_impl
-from .utility import RateLimiter, row_counts
+from .utility import RateLimiter, row_counts, get_access_token
 
 logger = singer.get_logger()
 
 REQUIRED_CONFIG_KEYS = ["api_token"]
 
 
-# TODO: Handle auth and rate limiting here
 async def run_async(config, state, catalog):
-    auth_headers = {"Authorization": f"Token {config['api_token']}"}
+    token = get_access_token(config)
+    auth_headers = {"Authorization": f"Bearer {token}"}
     # Default is 300s, which is excessive
     timeout = aiohttp.ClientTimeout(total=30)
     async with aiohttp.ClientSession(headers=auth_headers, timeout=timeout) as session:

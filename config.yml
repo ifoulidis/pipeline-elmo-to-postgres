@@ -1,13 +1,12 @@
 extractor:
   settings:
-    # TODO: update these to the actual environment variables required (in .env)
-    - name: api_token
-      env: TAP_CLICKTIME_TOKEN
+    - name: elmo_client_id
+      env: ELMO_CLIENT_ID
+    - name: elmo_client_secret
+      env: ELMO_CLIENT_SECRET
+
   select:
-    # TODO: update these to the actual streams (matches schemas/config.py)
-    - employment_types
-    - time_entries
-    - users
+    - employees
 loader:
   settings:
     - name: host

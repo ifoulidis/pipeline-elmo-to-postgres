@@ -10,10 +10,14 @@ from tenacity import retry, stop_after_attempt, wait_exponential
 from collections import defaultdict
 
 from .internal import metadata
+import requests
 
+logger = singer.get_logger()
 
 # Constants
-base_url = "https://api.clicktime.com/v2/"
+base_url = "https://api.elmotalent.com.au"
+api_url = f"{base_url}/core/v1"
+auth_url = f"{base_url}/oauth/token"
 page_size = 1000
 base_format = "%Y-%m-%dT%H:%M:%S"
 
@@ -63,13 +67,10 @@ async def get_all(session, source, url, extra_query_string=None):
             yield row
 
 
-# TODO: if instead of (or as well as) a rate limiter, the API also limits the number of concurrent requests, then you need a `semaphore`. I have a working example already from another pipeline and can share that with you directly, just ask.
-
-
-# TODO: add a link to the relevant documentation for this API or remove the class if there's no rate limiting
+# 1 per second (burst limit of 10, which we shouldn't need to handle): https://developer.elmotalent.com.au/
 # Adapted slightly from https://quentin.pradet.me/blog/how-do-you-rate-limit-calls-with-aiohttp.html
 class RateLimiter:
-    rate = 1.2  # requests per second
+    rate = 1  # requests per second
 
     def __init__(self, client):
         self.client = client
@@ -132,18 +133,44 @@ def write_many(rows, resource, schema, mdata, dt):
             singer.write_record(resource, rec, time_extracted=dt)
         row_counts[resource] += len(rows)
 
+
 def log_record_counts():
     total_rows = sum(row_counts.values())
-    
+
     output = {
-        "pipeline": 'Pipeline type',  # TODO: Replace with actual pipeline type (Xero, etc.)
-        "client": 'Client name',  # TODO: Replace with actual client name
-        ### TODO: Add other relevant pipeline information here ###
+        "pipeline": "Elmo",
+        "client": "Livingstone",
         "total_rows": total_rows,
         "pipeline_wait_time": os.getenv("PIPELINE_INTERVAL_SECONDS", "60"),
     }
-    
+
     for stream, count in row_counts.items():
         output[stream] = count
-    
+
     print(json.dumps(output), file=sys.stderr)
+
+
+def get_access_token(config):
+    payload = {
+        "grant_type": "client_credentials",
+        "client_id": config["elmo_client_id"],
+        "client_secret": config["elmo_client_secret"],
+    }
+
+    headers = {"Content-Type": "application/x-www-form-urlencoded"}
+
+    response = requests.post(auth_url, headers=headers, data=payload, timeout=30)
+    json_response = response.json()
+
+    if "error" in json_response:
+        error_msg = f"Elmo auth error: {json_response.get('error')}"
+        if json_response.get("error_description"):
+            error_msg += f" - {json_response.get('error_description')}"
+        raise Exception(error_msg)
+
+    access_token = json_response.get("access_token")
+    if not access_token:
+        raise Exception(f"No access_token in Elmo response: {json_response}")
+
+    logger.info("Successfully refreshed Elmo access token")
+    return access_token

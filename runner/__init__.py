@@ -13,8 +13,7 @@ from datetime import datetime, timezone
 logger = singer.get_logger()
 load_dotenv()
 
-# TODO: update this system name (the data will get loaded into a schema based on it)
-system = "clicktime"
+system = "elmo"
 temp_files_path = os.path.join(
     os.path.abspath(os.getenv("DISK_STORAGE_PATH")), "temp_files"
 )
@@ -84,6 +83,7 @@ def get_external_config():
 
     return config
 
+
 def runner():
     # Setup to notify Mission Control
     now = datetime.now(timezone.utc)
@@ -137,7 +137,7 @@ def runner():
         raise
 
 
-# 3 retries  
+# 3 retries
 # 1s to 10 mins max wait
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, max=600))
 def run_command(command, as_json=True, show_output=True):
