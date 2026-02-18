@@ -7,7 +7,7 @@ from .utility import RateLimiter, row_counts, get_access_token
 
 logger = singer.get_logger()
 
-REQUIRED_CONFIG_KEYS = ["api_token"]
+REQUIRED_CONFIG_KEYS = ["elmo_client_id", "elmo_client_secret"]
 
 
 async def run_async(config, state, catalog):

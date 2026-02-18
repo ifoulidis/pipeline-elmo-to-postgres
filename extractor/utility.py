@@ -18,7 +18,7 @@ logger = singer.get_logger()
 base_url = "https://api.elmotalent.com.au"
 api_url = f"{base_url}/core/v1"
 auth_url = f"{base_url}/oauth/token"
-page_size = 1000
+page_size = 100  # Found to be the max for /employees by testing
 base_format = "%Y-%m-%dT%H:%M:%S"
 
 row_counts = defaultdict(int)
@@ -29,9 +29,9 @@ row_counts = defaultdict(int)
 @retry(stop=stop_after_attempt(5), wait=wait_exponential(multiplier=1, max=60))
 async def get_generic(session, source, url, qs=None):
     query_string = build_query_string(qs or {})
-    # print("### URL:", base_url + url + query_string)
+    # logger.info("### URL:", api_url + url + query_string)
     async with await session.get(
-        base_url + url + query_string, raise_for_status=True
+        api_url + url + query_string, raise_for_status=True
     ) as resp:
         return await resp.json()
 
@@ -44,8 +44,8 @@ async def get_all(session, source, url, extra_query_string=None):
             url,
             {
                 **(extra_query_string or {}),
-                "offset": (page_number - 1) * page_size,
-                "limit": page_size,
+                "page": page_number,  # not 0-indexed; page 0 throws an internal error.
+                "itemsPerPage": page_size,
             },
         )
 
@@ -55,7 +55,7 @@ async def get_all(session, source, url, extra_query_string=None):
     for row in json["data"]:
         yield row
 
-    number_of_pages = math.ceil(json["page"]["count"] / page_size)
+    number_of_pages = math.ceil(json["metadata"]["totalItems"] / page_size)
 
     # NOTE: We use generators to reduce memory usage, as when each page returns we can process and write out the row in `fetch.py` instead of having to hold all pages in memory at once. This doesn't matter as much for incremental syncs but when full-syncing a large pipeline, it reduces memory use significantly
 

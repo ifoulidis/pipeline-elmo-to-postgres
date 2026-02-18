@@ -115,8 +115,8 @@ def runner():
             if (args.full_sync or not state_file_exists)
             else f"-s state_{unique_job_identifier}.json"
         )
-        # generated_command = f"{activate_tap} && tap-{system} -c config_{unique_job_identifier}.json -p {properties_file_name} {state_string}"
-        generated_command = f"{activate_tap} && tap-{system} -c config_{unique_job_identifier}.json -p {properties_file_name} {state_string} | target-mssql --config mssql_{unique_job_identifier}.json"
+        # generated_command = f"{activate_tap} && tap-extractor -c config_{unique_job_identifier}.json -p {properties_file_name} {state_string}"
+        generated_command = f"{activate_tap} && tap-extractor -c config_{unique_job_identifier}.json -p {properties_file_name} {state_string} | target-postgres -c postgres_{unique_job_identifier}.json"
 
         updated_state = run_command(generated_command)
         handle_state(unique_job_identifier, updated_state)

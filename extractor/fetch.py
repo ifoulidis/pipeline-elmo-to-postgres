@@ -19,9 +19,26 @@ def handle_paginated(resource, url=""):
         schema = schemas[resource]
 
         async for row in get_all(session, resource, url):
-            row["ird_number"] = row["witholdingDetails"]["withholdingDetailsNZ"][
-                "irdNumber"
-            ]
+            row["id"] = row[
+                "userUuid"
+            ]  # there is no employeeId; the id is the same as that of the corresponding user
+            row["ird_number"] = (
+                (
+                    row.get("withholdingDetails") or {}
+                )  # guard against the value actually being None (or Python doesn't replace it with {} if the key exists, even with a value of None)
+                .get("withholdingDetailsNZ")
+                or {}
+            ).get("irdNumber")
+
+            if not row["ird_number"]:
+                # TODO: replace with assertion error once the data is clean (all having ird numbers)
+                logger.warning(
+                    f"An employee has a missing IRD number! userUuid: {row['id']}f"
+                )
+                continue
+                # raise AssertionError(
+                #     f"An employee has a missing IRD number! userUuid: {row['id']}f"
+                # )
 
             write_record(row, resource, schema, mdata, extraction_time)
         return [(resource, extraction_time)]
