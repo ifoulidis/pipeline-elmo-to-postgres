@@ -11,13 +11,14 @@ setup(
     classifiers=["Programming Language :: Python :: 3 :: Only"],
     py_modules=["runner", "extractor"],
     install_requires=[
+        "aiohttp==3.12.14",
         "pipelinewise-singer-python==1.*",
         "pipelinewise-target-postgres==2.1.2",
         "python-dotenv==0.21.0",
         "PyYAML==6.0.2",
-        "aiohttp==3.12.14",
-        "tenacity==8.5.0",
+        "requests==2.32.5",
         "ruff",
+        "tenacity==8.5.0",
     ],
     entry_points="""
           [console_scripts]
