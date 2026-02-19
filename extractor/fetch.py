@@ -33,7 +33,7 @@ def handle_paginated(resource, url=""):
             if not row["ird_number"]:
                 # TODO: replace with assertion error once the data is clean (all having ird numbers)
                 logger.warning(
-                    f"An employee has a missing IRD number! userUuid: {row['id']}f"
+                    f"An employee has a missing IRD number. userUuid: {row['userUuid']}"
                 )
                 continue
                 # raise AssertionError(
