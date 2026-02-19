@@ -13,8 +13,7 @@ from datetime import datetime, timezone
 logger = singer.get_logger()
 load_dotenv()
 
-# TODO: update this system name (the data will get loaded into a schema based on it)
-system = "clicktime"
+system = "elmo"
 temp_files_path = os.path.join(
     os.path.abspath(os.getenv("DISK_STORAGE_PATH")), "temp_files"
 )
@@ -84,6 +83,7 @@ def get_external_config():
 
     return config
 
+
 def runner():
     # Setup to notify Mission Control
     now = datetime.now(timezone.utc)
@@ -115,8 +115,8 @@ def runner():
             if (args.full_sync or not state_file_exists)
             else f"-s state_{unique_job_identifier}.json"
         )
-        # generated_command = f"{activate_tap} && tap-{system} -c config_{unique_job_identifier}.json -p {properties_file_name} {state_string}"
-        generated_command = f"{activate_tap} && tap-{system} -c config_{unique_job_identifier}.json -p {properties_file_name} {state_string} | target-mssql --config mssql_{unique_job_identifier}.json"
+        # generated_command = f"{activate_tap} && tap-extractor -c config_{unique_job_identifier}.json -p {properties_file_name} {state_string}"
+        generated_command = f"{activate_tap} && tap-extractor -c config_{unique_job_identifier}.json -p {properties_file_name} {state_string} | target-postgres -c postgres_{unique_job_identifier}.json"
 
         updated_state = run_command(generated_command)
         handle_state(unique_job_identifier, updated_state)
@@ -137,7 +137,7 @@ def runner():
         raise
 
 
-# 3 retries  
+# 3 retries
 # 1s to 10 mins max wait
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, max=600))
 def run_command(command, as_json=True, show_output=True):

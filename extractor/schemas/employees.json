@@ -1,0 +1,8 @@
+{
+  "type": ["null", "object"],
+  "properties": {
+    "id": { "type": ["string"] },
+    "ird_number": { "type": ["null", "string"] }
+  },
+  "additionalProperties": false
+}

@@ -1,8 +1,0 @@
-{
-  "type": ["null", "object"],
-  "properties": {
-    "trip_id": { "type": ["string"] },
-    "currency_id": { "type": ["null", "string"] },
-    "budget_amount": { "type": ["null", "number"] }
-  }
-}
